@@ -21,6 +21,11 @@ class Proposicion(Logica): # clase que contiene una proposición, puede ser fals
     else:
         raise Exception("La proposicion solo acepta 0 o 1")
 
+  def __str__(self):
+
+    return self.value
+
+
 
 
 
@@ -37,4 +42,8 @@ class Operador(Logica): # clase que define cada operador que necesitamos en la l
 
     else:
       raise Exception("Operador no es valido")
+
+    def __str__(self):
+    
+        return self.operador
 
