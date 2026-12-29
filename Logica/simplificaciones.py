@@ -398,41 +398,41 @@ class SimplificadorArbol:
             arbol = self.simplificar_doble_negacion(arbol) # aqui recibimos el primer nodo 
 
             
-        if (operador == "^"):
+        elif (operador == "^"):
 
             arbol = self.simplificar_py0(arbol)
 
-        if (operador == "^"):
+        elif (operador == "^"):
             
             arbol = self.simplificar_py1(arbol)
 
-        if (operador == "^"):
+        elif (operador == "^"):
             
             arbol = self.simplificar_pyp(arbol)
 
-        if (operador == "^"):
+        elif (operador == "^"):
             
             arbol = self.simplificar_pynop(arbol)
 
-        if (operador == "v"):
+        elif (operador == "v"):
             arbol = self.simplificar_po0(arbol)
 
-        if (operador == "v"):
+        elif (operador == "v"):
             
             arbol = self.simplificar_po1(arbol)
 
-        if (operador == "v"):
+        elif (operador == "v"):
 
             arbol = self.simplificar_pop(arbol)
 
-        if (operador == "v"):
+        elif (operador == "v"):
 
             arbol = self.simplificar_ponop(arbol)
 
-        if (operador == "-->"):
+        elif (operador == "-->"):
             arbol = self.simplificar_cond0(arbol)
 
-        if (operador == "-->"):
+        elif (operador == "-->"):
             arbol = self.simplificar_cond1(arbol)
 
         return arbol # al final devolvemos el arbol # una vez que hemos terminado con la recursividad

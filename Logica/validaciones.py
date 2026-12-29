@@ -109,7 +109,9 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
 
 
 
+  def __len__(self):
 
+     return len(self.array)
 
 
   # función que evalúa un nodo del AST y calcula un valor
@@ -184,9 +186,9 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
 
       # comenzaremos evaluando solo la ¬ porque tiene más precedencia que las otras expresiones
 
-      simplificator = SimplificadorArbol()
+      simplificador = SimplificadorArbol()
       
-      tree = simplificator.simplificar_general(tree)
+      tree = simplificador.simplificar_general(tree)
 
       result = self.evaluar_nodo(tree)
 

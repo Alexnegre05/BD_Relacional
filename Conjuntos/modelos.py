@@ -25,6 +25,11 @@ class Conjunto(Conjunto_General):
 
         return f"{self.nombre} = {{{self.elementos}}}" # necesitamos 3 llaves 1 para el f string otra para indicar que printee {} y otra para indicarle 
     # que seguimos en f string
+    
+
+    def __len__(self):
+
+       return len(self.elementos)
 
 
 

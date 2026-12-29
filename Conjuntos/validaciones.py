@@ -7,6 +7,8 @@ from Conjuntos.operaciones import OperacionConjunto, OperacionPertenencia, Opera
 
 from mi_ast import AST
 
+from Conjuntos.simplificaciones import SimplificadorArbol
+
 class Check():
 
 
@@ -137,7 +139,11 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
       self.array = array
 
 
+  
 
+  def __len__(self):
+
+     return len(self.array)
 
 
   # función que evalúa un nodo del AST y calcula un valor
@@ -193,8 +199,13 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
     else:
 
       ast = AST(None)
-      tree = ast.crear_ast(self.array, "operador", "parentesis")
 
-      result = self.evaluar_nodo(tree)
+      arbol = ast.crear_ast(self.array, "operador", "parentesis")
+
+      simplificador = SimplificadorArbol()
+      
+      tree = simplificador.simplificar_general(arbol)
+
+      result = self.evaluar_nodo(arbol)
 
       return result # devolvemos el Conjunto resultante o el 1/0

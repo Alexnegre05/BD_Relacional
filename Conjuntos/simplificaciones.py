@@ -1,5 +1,9 @@
 from Conjuntos.modelos import Comparadores, Conjunto, Conjunto_General, Operador, Pertenencia
 
+from Conjuntos.conjuntos_iguales_nulos import revisar_iguales
+
+from mi_ast import AST
+
 class SimplificadorArbol:
     
     def __init__(self):
@@ -13,13 +17,132 @@ class SimplificadorArbol:
 
         nodo_der = nodo_actual.nodo_derecha
 
+        # casos donde almenos uno de los dos conjuntos es el vacio
+        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+
+             return nodo_der
+
+        elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+
+             return nodo_izq
+
+        # caso donde tenemos A union A
+
+
+
         if (nodo_izq is not None and (isinstance(nodo_izq.nodo_central, Conjunto) == True)): # si es un conjunto
 
              if (nodo_der is not None and (isinstance(nodo_der.nodo_central, Conjunto) == True)):
 
-                  if (nodo_der.nodo_central.elementos == nodo_izq.nodo_central.elementos):
+                if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
+                                
+                    return nodo_izq
 
-                       return nodo_actual
+        return nodo_actual # en caso de no simplificar nada
+
+
+
+
+
+
+
+    def simplificar_interseccion(self, nodo_actual):
+    
+            nodo_izq = nodo_actual.nodo_izquierda
+    
+            nodo_der = nodo_actual.nodo_derecha
+
+
+    
+            # casos donde almenos uno de los dos conjuntos es el vacio
+            if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+    
+                 return nodo_izq
+    
+            elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+    
+                 return nodo_der
+
+
+    
+            # caso donde tenemos A interseccion A
+            
+            if (nodo_izq is not None and (isinstance(nodo_izq.nodo_central, Conjunto) == True)): # si es un conjunto
+    
+                 if (nodo_der is not None and (isinstance(nodo_der.nodo_central, Conjunto) == True)):
+    
+                    if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
+                                    
+                        return nodo_izq
+    
+            return nodo_actual # en caso de no simplificar nada 
+
+
+
+
+    def simplificar_diferencia(self, nodo_actual):
+
+        nodo_izq = nodo_actual.nodo_izquierda
+
+        nodo_der = nodo_actual.nodo_derecha
+
+        # si tenemos  Ø - B = Ø (si el de la izquierda es vacío, el resultado es vacío)
+        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+            
+            return nodo_izq
+
+        # si tenemos A - Ø = A (si el de la derecha es vacío, devolvemos A)
+        elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+            
+            return nodo_izq
+
+
+
+        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True): # caso A - A = Ø 
+            
+            if (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True):
+
+                if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
+
+                    conjunto_vacio = Conjunto("vacio", [])
+
+                    return AST(conjunto_vacio) # hay que crear un nuevo nodo que sea un conjunto vacio como nodo de el ast
+
+
+        return nodo_actual
+
+
+
+
+    def simplificar_diferencia_simetrica(self, nodo_actual):
+
+        nodo_izq = nodo_actual.nodo_izquierda
+
+        nodo_der = nodo_actual.nodo_derecha
+
+        # si tenemos Ø Δ A = A
+        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+            
+            return nodo_der
+
+        # 2. Caso A Δ Ø = A
+        elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+            
+            return nodo_izq
+
+        # 3. Caso A Δ A = Ø
+
+        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True):
+
+            if (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True):
+
+                if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
+
+                    return AST(Conjunto("vacio", []))
+
+        return nodo_actual
+
+    
          
 
     def simplificar_general(self, arbol): # funcion que se encarga unicamente de comprovar si al llamar a las funciones que simplifican el arbol si se ha simplificado o no, si no lo ha hecho salimos
@@ -43,7 +166,9 @@ class SimplificadorArbol:
                 
                 numero_actual_nodos = arbol.contar_nodos_ast(arbol)
                 
-    
+                print(numero_actual_nodos)
+                print(numero_nodos)
+                
                 if (numero_actual_nodos == numero_nodos): # si no se ha simplificado cambios es false
     
                     cambios = False
@@ -93,5 +218,17 @@ class SimplificadorArbol:
             if (operador == "∪"):
 
                  arbol = self.simplificar_union(arbol)
+
+            elif (operador == "∩"):
+
+                 arbol = self.simplificar_interseccion(arbol)
+
+            elif (operador == "-"):
+
+                 arbol = self.simplificar_diferencia(arbol)
+
+            elif (operador == "Δ"):
+
+                arbol = self.simplificar_diferencia_simetrica(arbol)
 
             return arbol
