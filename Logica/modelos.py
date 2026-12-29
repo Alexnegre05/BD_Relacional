@@ -23,7 +23,11 @@ class Proposicion(Logica): # clase que contiene una proposición, puede ser fals
 
   def __str__(self):
 
-    return self.value
+    return str(self.value)
+
+  def __repr__(self):
+
+    return f"Proposicion({self.value})"
 
 
 
@@ -46,4 +50,8 @@ class Operador(Logica): # clase que define cada operador que necesitamos en la l
     def __str__(self):
     
         return self.operador
+
+    def __repr__(self):
+    
+      return f"Operador({self.operador})"
 

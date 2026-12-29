@@ -137,7 +137,12 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
       self.array = array
 
 
-  
+  def __str__(self):
+
+    return " ".join(str(x) for x in self.array)
+
+  def __repr__(self):
+    return f"expresion({self.array})"
 
   def __len__(self):
 

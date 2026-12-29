@@ -27,6 +27,10 @@ class Conjunto(Conjunto_General):
     # que seguimos en f string
     
 
+    def __repr__(self):
+    
+      return f"Conjunto({self.elementos})"
+
     def __len__(self):
 
        return len(self.elementos)
@@ -46,6 +50,11 @@ class Elemento(Conjunto_General):
   def __str__(self):
                
     return str(self.elemento)
+
+  
+  def __repr__(self):
+    
+      return f"Elemento({self.elemento})"
 
 
   
@@ -68,6 +77,11 @@ class Pertenencia(Conjunto_General):
             
       return self.operador
 
+    
+    def __repr__(self):
+    
+      return f"Pertenencia({self.operador})"
+
 
 class Comparadores(Conjunto_General):
   
@@ -86,6 +100,11 @@ class Comparadores(Conjunto_General):
   def __str__(self):
        
     return self.operador
+
+  
+  def __repr__(self):
+    
+      return f"Comparador({self.operador})"
 
 
 
@@ -106,6 +125,10 @@ class Operador(Conjunto_General):
   def __str__(self):
        
     return self.operador
+
+  def __repr__(self):
+    
+      return f"Operador({self.operador})"
 
 
     

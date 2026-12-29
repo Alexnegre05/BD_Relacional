@@ -12,6 +12,14 @@ class Parentesis(): # clase que define los ()
     else:
       raise Exception("Parentesis mal puestos")
 
+
+  def __str__(self):
+
+     return self.parentesis
+
+  def __repr__(self):
+      
+        return f"Parentesis : {self.parentesis}"
     
 def check_parentesis(array):
 

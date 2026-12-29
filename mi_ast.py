@@ -30,6 +30,18 @@ class AST():
         self.nodo_derecha = nodo_derecha
         self.nodo_izquierda = nodo_izquierda
 
+    def __repr__(self):
+
+        # Si es una hoja (sin hijos), mostramos solo el valor central
+
+        if self.nodo_izquierda is None and self.nodo_derecha is None:
+
+            return repr(self.nodo_central)
+        
+        # Si es un operador, mostramos (izquierda operador derecha)
+        
+        return f"({repr(self.nodo_izquierda)} {self.nodo_central} {repr(self.nodo_derecha)})"
+
 
 
     def crear_ast(self, lista, tipo, tipo_parentesis): # aquí queremos saber, para el array de elementos, 
