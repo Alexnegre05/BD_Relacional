@@ -348,9 +348,6 @@ class SimplificadorArbol:
             
             numero_actual_nodos = arbol.contar_nodos_ast(arbol)
             
-            
-            print(numero_nodos)
-            print(numero_actual_nodos)
 
             if (numero_actual_nodos == numero_nodos): # si no se ha simplificado cambios es false
 

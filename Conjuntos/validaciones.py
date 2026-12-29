@@ -31,131 +31,87 @@ class Check():
         return 1
       
       else:
+
         return 0
 
-    contador_booleanos = 0 # cuenta cuantos ∈, ∉, ⊆, ⊈ aparecen en total
+    espero_operando = True
 
-    profundidad_parentesis = 0 # controla si estamos dentro de '(' ... ')'
+    parentesis = 0
 
-    for i, valor_actual in enumerate(self.array):
+    booleanos = 0  # Cuenta ∈, ∉, ⊆, ⊈
 
-      es_conjunto = isinstance(valor_actual, Conjunto)
+    length = len(self.array)
 
-      es_elemento = isinstance(valor_actual, Elemento)
+    for i, x in enumerate(self.array):
 
-      es_operador = isinstance(valor_actual, Operador)
-
-      es_pertenencia = isinstance(valor_actual, Pertenencia)
-
-      es_comparador = isinstance(valor_actual, Comparadores)
-
-      es_parentesis = isinstance(valor_actual, Parentesis)
-
-      es_cualquier_operador = (es_operador == True or es_pertenencia == True or es_comparador == True)
-
-      es_cualquier_operando = (es_conjunto == True or es_elemento == True)
-
-      # 1. Comprobamos que solo haya elementos válidos de Conjuntos o Paréntesis
-      if (es_cualquier_operando == False and es_cualquier_operador == False and es_parentesis == False):
-        return 0
-
-      # Guardamos info del elemento anterior solo si i > 0
-      if (i > 0):
-        valor_anterior = self.array[i - 1]
-
-        ant_conjunto = isinstance(valor_anterior, Conjunto)
-
-        ant_elemento = isinstance(valor_anterior, Elemento)
-
-        ant_operador = isinstance(valor_anterior, Operador)
-
-        ant_pertenencia = isinstance(valor_anterior, Pertenencia)
-
-        ant_comparador = isinstance(valor_anterior, Comparadores)
-
-        ant_parentesis = isinstance(valor_anterior, Parentesis)
-
-        ant_cualquier_operador = (ant_operador == True or ant_pertenencia == True or ant_comparador == True)
-
-        ant_cualquier_operando = (ant_conjunto == True or ant_elemento == True)
-
-      else:
-
-        valor_anterior = None
-
-        ant_conjunto = ant_elemento = ant_operador = ant_pertenencia = ant_comparador = ant_parentesis = False
-
-        ant_cualquier_operador = ant_cualquier_operando = False
-
-      # --- REGLAS DE OPERANDOS (Conjunto o Elemento) ---
-      if (es_cualquier_operando == True):
-
-        # Evita dos operandos seguidos (A B, 3 A, A 3, 3 4) o operando tras ')'
-        if (ant_cualquier_operando == True or (ant_parentesis == True and valor_anterior.parentesis == ")")):
-          return 0
-
-        # Si es Elemento: no puede ir tras Operador/Comparador (ej: A ∪ 3, A ⊆ 3) ni al final
-
-        if (es_elemento == True):
-          
-          if (i == length - 1 or ant_cualquier_operador == True):
-            return 0
-
-      # --- REGLAS DE OPERADORES (Operador, Pertenencia, Comparadores) ---
-
-      elif (es_cualquier_operador == True):
-
-        # No puede ir al inicio, al final, tras otro operador ni tras '('
-        if (i == 0 or i == length - 1 or ant_cualquier_operador == True or (ant_parentesis == True and valor_anterior.parentesis == "(")):
-          
-          return 0
-
-        # Si es Pertenencia o Comparador: no puede repetirse ni estar dentro de paréntesis
-        if (es_pertenencia == True or es_comparador == True):
-          
-          contador_booleanos = contador_booleanos + 1
-          
-          if (contador_booleanos > 1 or profundidad_parentesis > 0):
-            return 0
-
-        # Si es Pertenencia (∈, ∉): antes debe haber Elemento y delante Conjunto o '('
-        if (es_pertenencia == True):
-          
-          if (ant_elemento == False):
-
-            return 0
-          
-          siguiente = self.array[i + 1]
-
-          if (isinstance(siguiente, Conjunto) == False and (isinstance(siguiente, Parentesis) == False or siguiente.parentesis == ")")):
+        # 1. Validamos que el objeto pertenezca a Conjuntos o Parentesis
+        if isinstance(x, (Conjunto, Elemento, Operador, Pertenencia, Comparadores, Parentesis)) == False:
             
             return 0
 
-        # Si es Operador o Comparador: antes no puede haber Elemento (ej: 3 ∪ A, 3 ⊆ A)
-        else:
-          
-          if (ant_elemento == True):
+        # 2. Operandos (Conjunto o Elemento)
+        if isinstance(x, (Conjunto, Elemento)) == True:
             
-            return 0
+            if espero_operando == False:
+                
+                return 0
 
-      # --- REGLAS DE PARÉNTESIS ---
-      elif (es_parentesis == True):
+            # Un Elemento SOLO es válido si tiene un ∈ o ∉ justo a su derecha
+            if isinstance(x, Elemento) == True:
+                
+                if (i == length - 1) or (isinstance(self.array[i + 1], Pertenencia) == False):
+                    
+                    return 0
 
-        if (valor_actual.parentesis == "("):
-          profundidad_parentesis = profundidad_parentesis + 1
-          
-        else:
-          profundidad_parentesis = profundidad_parentesis - 1
+            espero_operando = False
 
-        es_invalido_anterior = ant_cualquier_operando if valor_actual.parentesis == "(" else ant_cualquier_operador
-        
-        valor = comprovar_parentesis(True, valor_actual, valor_anterior, ant_parentesis, i, length, es_invalido_anterior)
+        # 3. Operadores (Operador, Pertenencia, Comparadores)
+        elif isinstance(x, (Operador, Pertenencia, Comparadores)) == True:
+            
+            if espero_operando == True:
+                
+                return 0
 
-        if (valor == 0):
-          
-          return 0
+            # Reglas exclusivas para ∈, ∉, ⊆, ⊈
+            if isinstance(x, (Pertenencia, Comparadores)) == True:
+                
+                booleanos = booleanos + 1
 
-    return 1
+                if booleanos > 1 or parentesis > 0:
+                    
+                    return 0
+
+                # Si es ∈ o ∉, a su izquierda DEBE haber un Elemento (evita (A ∪ B) ∈ C o A ∈ C)
+                if isinstance(x, Pertenencia) == True and isinstance(self.array[i - 1], Elemento) == False:
+                    
+                    return 0
+
+            espero_operando = True
+
+        # 4. Paréntesis
+        elif isinstance(x, Parentesis) == True:
+            
+            if x.parentesis == "(":
+                
+                if espero_operando == False:
+                    
+                    return 0
+                
+                parentesis = parentesis + 1
+
+            else:
+                
+                if espero_operando == True:
+                    
+                    return 0
+                
+                parentesis = parentesis -  1
+
+                if parentesis < 0:
+                    
+                    return 0
+
+    return 1 if (parentesis == 0 and not espero_operando) else 0
 
 
           

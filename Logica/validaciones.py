@@ -26,113 +26,65 @@ class Check(Logica):
       
       return 0
 
-    i = 0 # (número que guarda la posición del array)
+    espero_proposicion = True # mira si hay o no proposiciones
+    parentesis = 0 # cuenta el numero de parentesis
 
-    # bucle que recorre cada posición del array
+    for x in self.array:
 
-    # OPTIMIZACIÓN: Cambiamos el 'while (i < length)' manual por un 'for' con 'enumerate'
-    # Esto elimina el coste de buscar por índice (valor_actual = self.array[i]) y el incremento manual (i = i + 1)
-    for i, valor_actual in enumerate(self.array):
-
-      
-
-      isinstance_actual_proposicion = isinstance(valor_actual, Proposicion)
-      
-      isinstance_actual_operacion = isinstance(valor_actual, Operador)
-      
-      isinstance_actual_parentesis = isinstance(valor_actual, Parentesis)
-
-
-      # aquí comprobamos que el usuario haya puesto un operador, una proposición o un delimitador
-      if (isinstance_actual_proposicion == False and isinstance_actual_operacion == False and isinstance_actual_parentesis == False):
-        
-        raise Exception("La expresion contiene elementos que no son ni parentesis ni proposiciones ni operadores")
-
-
-      
-      # Creamos variables para ahorarr memoria solo si i > 0 para evitar búsquedas repetidas e innecesarias
-      if (i > 0):
-
-        valor_anterior = self.array[i - 1]
-        
-        ant_proposicion = isinstance(valor_anterior, Proposicion)
-        
-        ant_operacion = isinstance(valor_anterior, Operador)
-        
-        ant_parentesis = isinstance(valor_anterior, Parentesis)
-      
-      else:
-        ant_proposicion = ant_operacion = ant_parentesis = False
-
-
-      
-
-      # 1. Validación de proposiciones
-      if (isinstance_actual_proposicion == True):
-        
-        # Evita proposición seguida de proposición (ej: p q) o proposición tras paréntesis de cierre (ej: ) q)
-        
-        if (ant_proposicion == True or (ant_parentesis == True and valor_anterior.parentesis == ")")):
-          return 0
-
-      # 2. Validación de operadores
-
-      
-      
-      elif (isinstance_actual_operacion == True):
-        
-        # Si es un negador "¬"
-
-        if (i == length - 1): # evitamos el caso P v ¬ 
-          return 0
-        
-        if (valor_actual.operador == "¬"):
+      if isinstance(x, (Logica, Parentesis)) == False:
           
-          # Evita proposición seguida de negador directamente (ej: p ¬ q)
+          raise Exception("Elemento no valido")
+
+      if isinstance(x, Proposicion) == True:
           
-          if (ant_proposicion == True):
-            return 0
-        
-        # Si es un operador binario (^, v, →...)
-        
-        else:
-          # No puede ser el primer elemento (ej: ^ p) ni estar tras un operador binario (ej: p ^ v q) ni tras un "(" (ej: ( ^ p)
-          if (i == 0 or (ant_operacion == True and valor_anterior.operador != "¬") or (ant_parentesis == True and valor_anterior.parentesis == "(")):
-            
-            return 0
+          if espero_proposicion == False:
+             
+             return 0
           
-          # No puede ser el último elemento (ej: p ^)
-          if (i == length - 1):
-            return 0
+          espero_proposicion = False
 
-        
+      elif isinstance(x, Operador) == True:
+          
+          if x.operador == "¬":
+              
+              if espero_proposicion == False: 
+                 
+                return 0  # Evita: p ¬
+              
+          else:
+              
+              if espero_proposicion == True: 
+                 
+                return 0      # Evita: ^ p  o  p ^ v
+              
+              espero_proposicion = True
 
-        
+      elif isinstance(x, Parentesis) == True:
+          
+          if x.parentesis == "(":
+              
+              if espero_proposicion == False: 
+                 return 0  # Evita: p (
+              
+              parentesis = parentesis + 1
 
-      # 3. Validación de parentesis
-      elif (isinstance_actual_parentesis == True):
-        
-        # 1. Evitamos error si i == 0 (valor_anterior no existe aún)
+          else:
+              
+              if espero_proposicion == True:
+                 
+                 return 0      # Evita: ()  o  (p ^)
+              
+              parentesis = parentesis - 1
 
-        val_ant = valor_anterior if i > 0 else None
-        
-        # 2. Elegimos qué variable pasar como 'anterior' según el tipo de paréntesis
+              if parentesis < 0: 
+                 return 0          # Evita: )p
 
-        es_invalido_anterior = ant_proposicion if valor_actual.parentesis == "(" else ant_operacion
-        
-        # 3. Llamamos manteniendo exactamente tu orden de argumentos y pasando los objetos enteros
+      # Es válido si cerraron todos los paréntesis y no terminamos esperando una proposición
+    return 1 if (parentesis == 0 and not espero_proposicion) else 0
+  
+    # si hemos llegado hasta aquí significa que todo está bien, por lo que enviamos un 1
 
-        valor = comprovar_parentesis(isinstance_actual_parentesis, valor_actual, val_ant, ant_parentesis, i, length, es_invalido_anterior)
-        
-       
 
-        if (valor == 0):
-          return 0
-
-    # FIN DEL BUCLE
-    # al final del bucle, si hemos llegado hasta aquí significa que todo está bien, por lo que enviamos un 1
-
-    return 1
 
 
 
