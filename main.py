@@ -13,8 +13,8 @@ from check_parentesis import Parentesis
 
 
 # 1. Creamos conjuntos (incluyendo uno vacío y otro con los mismos elementos que A en distinto orden)
-A = Conjunto("A", [1, 2, 3])
-A_desordenado = Conjunto("A_copia", [3, 1, 2])
+A = Conjunto("A", [1, 2, 2, 3])
+A_desordenado = Conjunto("A_copia", [3, 1, 2, 2])
 B = Conjunto("B", [4, 5])
 vacio = Conjunto("Ø", [])
 

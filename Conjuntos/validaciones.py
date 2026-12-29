@@ -42,8 +42,6 @@ class Check():
 
     booleanos = 0  # Cuenta ∈, ∉, ⊆, ⊈
 
-    length = len(self.array)
-
     for i, x in enumerate(self.array):
 
         # 1. Validamos que el objeto pertenezca a Conjuntos o Parentesis
@@ -194,6 +192,7 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
     value = self.check()
 
     if (value == 0):
+
       raise Exception("Se ha introducido una expresion erronea")
     
     else:
@@ -204,7 +203,7 @@ class expresion(Check): # clase que usamos para definir cuándo estamos trabajan
 
       simplificador = SimplificadorArbol()
       
-      tree = simplificador.simplificar_general(arbol)
+      arbol = simplificador.simplificar_general(arbol)
 
       result = self.evaluar_nodo(arbol)
 

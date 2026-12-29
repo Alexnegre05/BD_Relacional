@@ -1,5 +1,5 @@
 from Conjuntos.modelos import Conjunto_General, Conjunto, Operador, Pertenencia, Comparadores, Elemento
-from Conjuntos.eliminar_elementos_repetidos import eliminar_repetidos
+
 
 # necesitamos tres clases, una para la operacion con la pertenencia, para la de subconjuntos y otra la que es los otros operadores
 
@@ -82,27 +82,26 @@ class OperacionConjunto(Conjunto_General): # para la clase operacion
 
     def resultado(self):
 
+        lista1 = self.conjunto1.elementos
+
+        lista2 = self.conjunto2.elementos
 
         conjunto_resultado = [] # aqui guardaremos el conjunto final
 
         if (self.operador.operador == "∪"): # union
 
-            conjunto_resultado.extend(self.conjunto1.elementos) # si es union solo hay que hacer extend de los dos conjuntos
+            #__init__ ya ejecuta en el return y por tanto ahi se eliminan los repetidos
 
-            conjunto_resultado.extend(self.conjunto2.elementos)
+            conjunto_resultado = lista1 + lista2
 
-            # .append tendrias ([lista1, lista2]) con extend es [lista1 + lista2]
-            # y eliminar repetidos
-
-            conjunto_resultado = eliminar_repetidos(conjunto_resultado)
 
 
 
         elif (self.operador.operador == "∩"): # interseccion
 
-            lista2 = self.conjunto2.elementos # guardamos la referencia fuera del bucle para ir mas rapido
+            
 
-            for elemento in self.conjunto1.elementos: # iteramos 
+            for elemento in lista1: # iteramos 
 
                 if (elemento in lista2): # miramos si esta el elemento con in, si esta lo añadimos con append
 
@@ -112,9 +111,7 @@ class OperacionConjunto(Conjunto_General): # para la clase operacion
 
         elif (self.operador.operador == "-"): # misma logica que la interseccion pero con not in
 
-            lista2 = self.conjunto2.elementos 
-
-            for elemento in self.conjunto1.elementos: 
+            for elemento in lista1: 
             
              if (elemento not in lista2): 
             
@@ -126,9 +123,6 @@ class OperacionConjunto(Conjunto_General): # para la clase operacion
         elif(self.operador.operador == "Δ"):
 
             # esto es igual a (A - B) U (B - A) directo sobre la lista resultado 
-            lista1 = self.conjunto1.elementos
-
-            lista2 = self.conjunto2.elementos
 
             for elemento in lista1: # A - B
 
@@ -188,6 +182,19 @@ class OperacionSubconjunto(Conjunto_General):
 
         es_subconjunto = 1 # asumimos que si es subconjunto hasta que un elemento falle
 
+        if (self.subconjunto.operador == "⊆"):
+
+            if (len(lista1) > len(lista2)): # en caso de que la primera lista sea mas larga no tiene sentido que pueda ser subconjunto
+
+                return 0 
+
+        else:
+
+            if (len(lista1) > len(lista2)): 
+            
+                return 1
+
+        
         for elemento in lista1: # vamos elemento in elemento
 
             if (elemento not in lista2): # si un solo elemento no esta, ya no es subconjunto y salimos al instante

@@ -5,6 +5,8 @@ from Conjuntos.conjuntos_iguales_nulos import revisar_iguales
 from mi_ast import AST
 
 class SimplificadorArbol:
+
+    __slots__ = ()
     
     def __init__(self):
         pass
@@ -17,12 +19,17 @@ class SimplificadorArbol:
 
         nodo_der = nodo_actual.nodo_derecha
 
+
+        izq_es_conjunto = (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True)
+
+        der_es_conjunto = (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True)
+
         # casos donde almenos uno de los dos conjuntos es el vacio
-        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+        if (izq_es_conjunto == True and len(nodo_izq.nodo_central) == 0):
 
              return nodo_der
 
-        elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+        elif (der_es_conjunto == True and len(nodo_der.nodo_central) == 0):
 
              return nodo_izq
 
@@ -30,9 +37,9 @@ class SimplificadorArbol:
 
 
 
-        if (nodo_izq is not None and (isinstance(nodo_izq.nodo_central, Conjunto) == True)): # si es un conjunto
+        if (izq_es_conjunto == True): # si es un conjunto
 
-             if (nodo_der is not None and (isinstance(nodo_der.nodo_central, Conjunto) == True)):
+             if (der_es_conjunto == True):
 
                 if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
                                 
@@ -53,13 +60,16 @@ class SimplificadorArbol:
             nodo_der = nodo_actual.nodo_derecha
 
 
+            izq_es_conjunto = (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True)
+
+            der_es_conjunto = (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True)
     
             # casos donde almenos uno de los dos conjuntos es el vacio
-            if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+            if (izq_es_conjunto == True and len(nodo_izq.nodo_central) == 0):
     
                  return nodo_izq
     
-            elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+            elif (der_es_conjunto == True and len(nodo_der.nodo_central) == 0):
     
                  return nodo_der
 
@@ -67,9 +77,9 @@ class SimplificadorArbol:
     
             # caso donde tenemos A interseccion A
             
-            if (nodo_izq is not None and (isinstance(nodo_izq.nodo_central, Conjunto) == True)): # si es un conjunto
+            if (izq_es_conjunto == True): # si es un conjunto
     
-                 if (nodo_der is not None and (isinstance(nodo_der.nodo_central, Conjunto) == True)):
+                 if (der_es_conjunto == True):
     
                     if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
                                     
@@ -86,21 +96,25 @@ class SimplificadorArbol:
 
         nodo_der = nodo_actual.nodo_derecha
 
+        izq_es_conjunto = (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True)
+        
+        der_es_conjunto = (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True)
+        
         # si tenemos  Ø - B = Ø (si el de la izquierda es vacío, el resultado es vacío)
-        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+        if (izq_es_conjunto == True and len(nodo_izq.nodo_central) == 0):
             
             return nodo_izq
 
         # si tenemos A - Ø = A (si el de la derecha es vacío, devolvemos A)
-        elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+        elif (der_es_conjunto == True and len(nodo_der.nodo_central) == 0):
             
             return nodo_izq
 
 
 
-        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True): # caso A - A = Ø 
+        if (izq_es_conjunto == True): # caso A - A = Ø 
             
-            if (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True):
+            if (der_es_conjunto == True):
 
                 if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
 
@@ -120,21 +134,25 @@ class SimplificadorArbol:
 
         nodo_der = nodo_actual.nodo_derecha
 
+        izq_es_conjunto = (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True)
+                
+        der_es_conjunto = (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True)
+        
         # si tenemos Ø Δ A = A
-        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True and len(nodo_izq.nodo_central) == 0):
+        if (izq_es_conjunto == True and len(nodo_izq.nodo_central) == 0):
             
             return nodo_der
 
         # 2. Caso A Δ Ø = A
-        elif (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True and len(nodo_der.nodo_central) == 0):
+        elif (der_es_conjunto == True and len(nodo_der.nodo_central) == 0):
             
             return nodo_izq
 
         # 3. Caso A Δ A = Ø
 
-        if (nodo_izq is not None and isinstance(nodo_izq.nodo_central, Conjunto) == True):
+        if (izq_es_conjunto == True):
 
-            if (nodo_der is not None and isinstance(nodo_der.nodo_central, Conjunto) == True):
+            if (der_es_conjunto == True):
 
                 if revisar_iguales(nodo_izq.nodo_central, nodo_der.nodo_central) == 1:
 
